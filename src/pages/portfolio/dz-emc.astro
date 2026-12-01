@@ -1,0 +1,1684 @@
+---
+import Layout from "../../layouts/Clean.astro";
+import { Image } from "astro:assets";
+import { Code } from "astro:components";
+import type { ImageMetadata } from "astro";
+
+// All project images, keyed by path relative to src/assets/projects
+const files = import.meta.glob<{ default: ImageMetadata }>(
+    "../../assets/projects/**/*.{jpg,jpeg,png,webp}",
+    { eager: true }
+);
+const img = (path: string): ImageMetadata => {
+    const file = files[`../../assets/projects/${path}`];
+    if (!file) throw new Error(`Image not found: ${path}`);
+    return file.default;
+};
+
+interface Shot {
+    src: ImageMetadata;
+    alt: string;
+    /** cover = fill the frame (photos), contain = show the whole screen (default) */
+    fit?: "cover" | "contain";
+}
+
+interface Project {
+    title: string;
+    client: string;
+    wip?: boolean;
+    paragraphs: string[];
+    shots: Shot[];
+    /** Image shown on the card: index into shots, and which part to keep when it is cropped */
+    cover: { index: number; position: string; mobilePosition?: string };
+    /** Optional dedicated card image (…-tile in the project folder); replaces the cover shot on the card */
+    tile?: Shot;
+    /** Optional screenshots of the Figma file (…/figma subfolder), shown at the bottom of the project dialog */
+    figma?: Shot[];
+    /** Optional code example shown under the text in the project dialog */
+    code?: { caption: string; lang: string; source: string };
+}
+
+const projects: Project[] = [
+    {
+        title: "CashQuiz",
+        figma: [
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.29.31.png"), alt: "Figma-bestand CashQuiz & FinQuiz: coverpagina met de logo’s en splash-schermen." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.29.33.png"), alt: "Componentenpagina in Figma met kleurstalen, typografie en quizschermen per thema." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.29.50.png"), alt: "Figma-variabelen ‘Theme’: lettertypen en kleuren per thema (CashQuiz 2025, FinQuiz, CQ New, Legacy)." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.29.56.png"), alt: "Figma-variabelen ‘CashQuiz’: kleuren en fonts per quizvariant (2025 VO, 2025 MBO, Blij dat je betaald hebt)." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.29.58.png"), alt: "Figma-variabelen ‘Legacy’: kleuren voor de oudere thema’s Geldhelden, Moneyskills en Bankzaken." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.30.03.png"), alt: "Figma-variabelen ‘Sizing’: tekst- en knopgroottes per schermbreedte (960, 1920 en 3840 px)." },
+            { src: img("cashquiz/figma/Screenshot 2026-11-29 at 09.30.06.png"), alt: "Figma-variabelen ‘CQ New’: kleuren en fonts voor de nieuwe CashQuiz-varianten." },
+        ],
+        cover: { index: 0, mobilePosition: "center 62%" },
+        tile: { src: img("cashquiz/cashquiz-tile.jpg"), alt: "Een jongen in de klas steekt een antwoordbordje omhoog; achter hem kijken klasgenoten mee." },
+        client: "NVB · Bank voor de klas",
+        paragraphs: [
+            "Vanuit de NVB (Nederlandse Vereniging van Banken) wordt met ‘Bank voor de klas’ ingezet op financiële educatie van kinderen en jongeren tussen 10 en 18 jaar. Onderdeel daarvan, de gastlessen door bankmedewerkers, is de CashQuiz.",
+            "Voorheen werd iedere CashQuiz los ontworpen en ontwikkeld. Bij TwoPine heb ik door het gebruik van een designsysteem en adoptie van het Laravel-framework consistentie ingebracht. Voor het designsysteem was het van belang dat we meerdere thema’s erin kwijt konden en ondersteuning voor meerdere schermgroottes. Het designsysteem maakt ook gebruik van een Tailwind-library voor spacing en andere units binnen ons designsysteem voor CashQuiz.",
+            "Er is nagedacht over het gebruik van CSS-variabelen en hoe die in verhouding staan tot de designtokens die we gebruiken in Figma. Door het gebruik van een designsysteem en het Laravel-framework is de ontwikkeltijd voor een nieuwe quiz vele malen sneller dan voorheen. Daarnaast is er in de UI consistentie tussen de verschillende thema’s, maar nog wel ruimte voor een eigen identiteit.",
+        ],
+        shots: [
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-28 CashQuiz 1.jpg"), alt: "Startscherm van CashQuiz met de quiz ‘Geld en je Leven!’ en een rij themakaarten." },
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-55 CashQuiz 2-1.jpg"), alt: "Startscherm van CashQuiz in een ander thema: de interactieve quiz ‘Blij dat je betaald hebt’." },
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-55 CashQuiz 1-1.jpg"), alt: "Keuzescherm ‘Hoe wil je spelen?’: antwoorden met een antwoordbordje of met telefoon of tablet." },
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-28 CashQuiz 2.jpg"), alt: "Introscherm van een meerkeuzevraag (1 van 10) met twee jongeren op zitzakken." },
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-55 CashQuiz 1.jpg"), alt: "Startscore van tien teams, weergegeven als gekleurde 3D-staven." },
+            { src: img("cashquiz/Screenshot 2026-10-11 at 23-42-55 CashQuiz 2.jpg"), alt: "Leerlingen in een klaslokaal; een meisje steekt een antwoordbordje omhoog.", fit: "cover" },
+        ],
+    },
+    {
+        title: "FinQuiz / RiskIt",
+        code: {
+            caption: "Eén designsysteem, per quiz een eigen thema",
+            lang: "css",
+            source: `html[data-theme='cashquiz'] {
+    --theme-font: 'GumboBold';
+    --theme-font-weight: normal;
+}
+
+html[data-theme='finquiz'] {
+    --theme-font: 'hoppablack';
+    --theme-font-weight: 400;
+}
+
+html[data-theme='riskit'] {
+    --theme-sans-font: 'Poppins', sans-serif;
+    --theme-font-weight: 400;
+}`,
+        },
+        cover: { index: 8 },
+        tile: { src: img("finquiz/febelfin-tile_alt.jpg"), alt: "3D-illustratie van geld, een bankpas aan een vishaak, een betaalterminal en emoji, met het logo van Klassebank." },
+        client: "Febelfin · Assuralia",
+        paragraphs: [
+            "Met de basis in het CashQuiz-designsysteem hebben we dit designsysteem ook kunnen schalen naar een andere klant. Namelijk Febelfin in België. Daar spelen ze FinQuiz met gastlessen die worden verzorgd door medewerkers van Febelfin, in zowel het Nederlands als Frans.",
+            "Het designsysteem is zo schaalbaar dat het toevoegen van een quiz in meerdere talen ook goed toepasbaar is. Daarnaast is Assuralia als partner aangehaakt vanuit verzekeringen. Het designsysteem paste zich ook aan de wensen van deze klant aan, waarmee we RiskIt hebben gemaakt.",
+        ],
+        shots: [
+            { src: img("finquiz/landing.jpg"), alt: "Startscherm van Fin Quiz: ‘Blijven klappen over flappen’ met 3D-illustraties van geld en betaalmiddelen." },
+            { src: img("finquiz/qr.jpg"), alt: "Fin Quiz-scherm met een QR-code om per team mee te doen en een lijst van aangemelde teams." },
+            { src: img("finquiz/fq-idle.jpg"), alt: "Introscherm van een meerkeuzevraag (1 van 12) in Fin Quiz." },
+            { src: img("finquiz/fq-score.jpg"), alt: "Tussenstand in Fin Quiz als 3D-staven met zwevende hartjes en emoji." },
+            { src: img("finquiz/progress.png"), alt: "Tijdlijn van een gastles: intro, verdeling teams, start Fin Quiz, twaalf vragen, winnaar en afsluiter." },
+            { src: img("finquiz/image 1.jpg"), alt: "Formulier waarin een gastdocent aangeeft op welke dagdelen die beschikbaar is." },
+            { src: img("finquiz/image 5.jpg"), alt: "Gastles in een vergaderruimte: leerlingen kijken naar een presentator met Fin Quiz op het scherm.", fit: "cover" },
+            { src: img("finquiz/image 2.jpg"), alt: "Startscherm van RiskIt: ‘Welkom bij de VerzekeringsQuiz’, met keuze tussen Nederlands en Frans." },
+            { src: img("finquiz/assu4.webp"), alt: "RiskIt-scherm met QR-code en teams, met daaronder drie telefoons die elk team welkom heten." },
+            { src: img("finquiz/assu1.webp"), alt: "Introscherm van een open vraag in RiskIt met een paraplu boven een stapel munten." },
+            { src: img("finquiz/assu5.webp"), alt: "RiskIt-vraag over wie een vergoeding krijgt na een aanrijding, met een voetganger, fietser, stepper en auto." },
+            { src: img("finquiz/assu7.webp"), alt: "Meerkeuzevraag in RiskIt waarbij antwoord B is gemarkeerd." },
+            { src: img("finquiz/assu6.webp"), alt: "Resultaatscherm in RiskIt met de teams die het goed en niet goed hadden." },
+        ],
+    },
+    {
+        title: "VDS Automotive Group",
+        figma: [
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.23.png"), alt: "Figma-bestand VDS Headless: cover ‘Design System & Page Components’ voor de Strapi-pagebuilder." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.26.png"), alt: "Foundations in Figma: VDS-kleuren, schaduwstijlen en typografie." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.28.png"), alt: "Padding-regels in Figma met voorbeelden van hoe secties op elkaar aansluiten." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.32.png"), alt: "Componentenpagina in Figma: knoppen, kaarten, zoekvelden en CTA-varianten per merk." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.35.png"), alt: "Pagebuilder-blokken in Figma: alle sectievarianten zoals hero, media-tekst en footer." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.40.png"), alt: "Figma-variabelen ‘Brand’: semantische kleuren per merk (VDS, VDS AD, VDS GS)." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.47.png"), alt: "Figma-variabelen ‘Color’: componentkleuren per context (Default, Muted, Invert)." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.50.png"), alt: "Figma-variabelen ‘Layout’: fontgroottes en gewichten voor mobiel en desktop." },
+            { src: img("vds/figma/Screenshot 2026-11-29 at 09.30.53.png"), alt: "Figma-variabelen ‘Primitives’: de basiskleurenpaletten van VDS." },
+        ],
+        cover: { index: 1 },
+        tile: { src: img("vds/uscd-tile.jpg"), alt: "Gele pick-up van bovenaf gefotografeerd op een betonnen terrein bij laag zonlicht." },
+        client: "VDS Automotive Group",
+        wip: true,
+        paragraphs: [
+            "Voor autodealergroep VDS is een designsysteem ontwikkeld voor zowel de public-ui als de dealerportal-ui. Beide systemen kunnen inzetbaar zijn voor subbrands of labels. Dit systeem is opgezet met behulp van Claude, Figma MCP en de Notion MCP. De codebase is verdeeld in een frontend en een backend, die samen gebruikmaken van een shared library. Door het gebruik van Claude zijn de codebase en Figma altijd in sync met elkaar.",
+            "Het designsysteem zorgt ervoor dat de brandconsistentie blijft over verschillende platformen heen, maar biedt wel flexibiliteit om uit te breiden. Vanuit primitive tokens wordt er naar semantische tokens gewerkt, die vervolgens weer in componenten terugkomen.",
+            "In de frontend wordt gebruikgemaakt van pagebuilderblokken vanuit Strapi. Het designsysteem is zo opgezet dat in variaties snel verschillende contentpagina’s kunnen worden opgezet. Dat betekent dat niet alles kan, maar wel heel veel en altijd consistent blijft qua UI over het platform heen.",
+            "Door het gebruik van Claude wordt er ook beter gedocumenteerd in Notion, custom HTML-pagina’s en Figma Slides.",
+        ],
+        shots: [
+            { src: img("vds/VDS Auto Direct.jpg"), alt: "Homepage van VDS Auto Direct.", fit: "cover" },
+            { src: img("vds/VDS AD · Registreren 1 · E-mail — Desktop.jpg"), alt: "Registratiescherm van VDS Auto Direct met een e-mailformulier naast een foto van monteurs in een werkplaats." },
+            { src: img("vds/Voertuig events — Desktop.jpg"), alt: "Dealerportal van VDS: overzicht van voertuig-events met filters per status en een tabel met auto’s." },
+            { src: img("vds/Voertuig events · tijdlijn (VIN) — Desktop.jpg"), alt: "Dealerportal van VDS: tijdlijn met alle gebeurtenissen van één auto." },
+        ],
+    },
+    {
+        title: "Bedrag ineens",
+        cover: { index: 0 },
+        tile: { src: img("bedrag-ineens/nibud-tile.webp"), alt: "Een lachende oudere vrouw kookt in de keuken terwijl haar partner met een kop koffie toekijkt." },
+        client: "Ministerie van SZW · Nibud",
+        wip: true,
+        paragraphs: [
+            "Voor het ministerie SZW hebben we in samenwerking met Nibud en Vitec-Figlo een tool ontwikkeld om inzicht te geven in de gevolgen van bedrag ineens. Dit is een nieuwe pensioenregeling waar we straks gebruik van zouden kunnen maken.",
+            "Om de gevolgen van de regeling te bekijken, is deze tool in het leven geroepen. Belangrijk is dat er goed rekening werd gehouden met de toegankelijkheid van de tool. Zowel in het ontwerp als in de boodschap.",
+            "We hebben samen met Nibud ontwerpsessies georganiseerd, waarvan ik de meeste heb geleid. Daarnaast heb ik intern bij TwoPine de designsessies begeleid en georganiseerd.",
+            "Daarnaast is de insteek om de tool ook white-label in te kunnen zetten bij andere organisaties. Inmiddels gebruiken we Claude om ons hier een handje mee te helpen.",
+        ],
+        shots: [
+            { src: img("bedrag-ineens/Landing.jpg"), alt: "Startpagina van de persoonlijke rekenhulp ‘Het bedrag ineens’: wat de tool berekent, een oranje startknop en een overzicht van de gevolgen." },
+            { src: img("bedrag-ineens/Persoonlijke Situatie.jpg"), alt: "Stap 1 van 7, je persoonlijke situatie: vragen over woning, woonland, geboortedatum en partner." },
+            { src: img("bedrag-ineens/Persoonlijke Situatie-1.jpg"), alt: "Stap 1 met een melding: wie niet in Nederland woont, krijgt te zien dat het bedrag ineens nu nog niet mogelijk lijkt." },
+            { src: img("bedrag-ineens/pdf-export/02-stap-1-bruto-inactief.jpg"), alt: "Stap 2, check je bedrag ineens: keuze tussen een snelle globale berekening en een uitgebreide berekening." },
+            { src: img("bedrag-ineens/pdf-export/03-stap-2-bruto-mpo.jpg"), alt: "Globale berekening: stappen om de bedragen van mijnpensioenoverzicht.nl over te nemen, met invulvelden voor 5% en 10% opnemen." },
+            { src: img("bedrag-ineens/pdf-export/04-stap-2-2-mpo-route.jpg"), alt: "Lang formulier voor het bruto jaarinkomen van jou en je partner: werk, ander inkomen, AOW en lijfrentes." },
+            { src: img("bedrag-ineens/pdf-export/07-netto-2.jpg"), alt: "Stap 3, netto bedrag ineens: een donutgrafiek laat zien dat 51% naar belastingen gaat." },
+            { src: img("bedrag-ineens/pdf-export/06-netto-1.jpg"), alt: "Stap 3: dezelfde grafiek laat zien dat 6% naar lagere toeslagen gaat." },
+            { src: img("bedrag-ineens/pdf-export/05-netto.jpg"), alt: "Stap 3: je houdt 43% netto over, € 10.859 van een bruto bedrag ineens van € 25.000." },
+            { src: img("bedrag-ineens/pdf-export/08-netto-simple.jpg"), alt: "Eenvoudige variant van stap 3: ‘Je houdt minder dan de helft over’, met een kleurenschaal van veel minder tot veel meer dan de helft." },
+            { src: img("bedrag-ineens/pdf-export/09-pensioeninkomen.jpg"), alt: "Stap 4, gevolgen: een staafgrafiek toont dat je elke maand € 50 minder pensioen ontvangt." },
+            { src: img("bedrag-ineens/Wat betekent het nog meer.jpg"), alt: "Stap 5, welke keuze maak je: de vraag of € 2.893 per maand genoeg is om van te leven, plus andere pensioenkeuzes zoals hoog-laag en deeltijdpensioen." },
+            { src: img("bedrag-ineens/pdf-export/10-stap-6-volgende-stap.jpg"), alt: "Stap 6, jouw volgende stap: punten om rustig over na te denken en uitleg over wat je moet doen." },
+            { src: img("bedrag-ineens/pdf-export/11-samenvatting.jpg"), alt: "Stap 7, samenvatting: bruto bedrag, belastingen, lagere toeslagen en wat er overblijft, met een knop om de samenvatting als PDF te downloaden." },
+        ],
+    },
+    {
+        title: "Snel Pensioen Inzicht",
+        figma: [
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.13.png"), alt: "Figma-bestand Snel Pensioen Inzicht: cover met een overzicht van foundations, componenten en schermen." },
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.16.png"), alt: "Foundations in Figma: kleuren in licht en donker, merkstijlen, typografie en vorm." },
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.20.png"), alt: "Componentenpagina in Figma: knoppen, invoer, feedback, dossier, inzicht en scenario’s." },
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.31.png"), alt: "Figma-variabelen ‘Maat’: radius en spacing per merk (ING, ASN, Comminz)." },
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.43.png"), alt: "Figma-variabelen ‘SPI v2’: achtergrond-, lijn-, inkt- en accentkleuren voor licht, donker en per merk." },
+            { src: img("spi/figma/Screenshot 2026-11-29 at 09.28.50.png"), alt: "Figma-variabelen ‘SPI v2’: merk- en CTA-kleuren en schaduwen voor Comminz, Knab en Vitec Figlo." },
+        ],
+        cover: { index: 0 },
+        client: "Vitec-Figlo · Comminz",
+        wip: true,
+        paragraphs: [
+            "In samenwerking met Vitec-Figlo is er gekeken naar een rekentool betreffende snel pensioeninzicht. Dit is een tool die kan worden gebruikt door pensioenadviseurs. Binnen een uur kan er een inzicht worden gegeven, als een eerste stap naar een uitgebreidere pensioenplanning.",
+            "Vanuit TwoPine en Vitec-Figlo wordt er gekeken hoe deze tool bij meerdere adviesbureaus zou kunnen worden gebruikt. Belangrijk is dat het designsysteem zo is opgezet dat de tool multibrand-inzetbaar wordt. Wederom middels Claude, Figma MCP en Vue.js is er een solide basis, die schaalbaar en flexibel is. Daarnaast wordt de documentatie goed bijgewerkt in de CHANGELOG.md en worden ontwerpkeuzes daar ook vastgelegd.",
+        ],
+        shots: [
+            { src: img("spi/Vitec Figlo · Rekentool.jpg"), alt: "Rekentool in Vitec Figlo-huisstijl: dossier van twee personen, grafiek met netto inkomen en een tijdlijn met een scenario." },
+            { src: img("spi/Inloggen · Vitec Figlo.jpg"), alt: "Inlogscherm van Snel Pensioen Inzicht in Vitec Figlo-huisstijl." },
+            { src: img("spi/Inloggen · Comminz · Code.jpg"), alt: "Hetzelfde inlogscherm in Comminz-huisstijl, bij de stap waarin je een code uit de mail invult." },
+            { src: img("spi/Rekentool · Huidige situatie.jpg"), alt: "Rekentool in Comminz-huisstijl met de huidige situatie van twee personen." },
+            { src: img("spi/Rekentool · Wenk inkomen.jpg"), alt: "Rekentool in Comminz-huisstijl met een hint om een inkomen of pensioen toe te voegen." },
+        ],
+    },
+];
+
+// true: show neutral placeholders instead of the real screenshots (swap to false when the final images are ready)
+const USE_PLACEHOLDERS = false;
+
+const themes = ["light", "purple", "dark"] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
+// Personal photos for the footer marquee (src/assets/bruce)
+const personal = import.meta.glob<{ default: ImageMetadata }>("../../assets/bruce/*.{jpg,jpeg,png,webp}", { eager: true });
+const me = (file: string) => {
+    const found = personal[`../../assets/bruce/${file}`];
+    if (!found) throw new Error(`Image not found: ${file}`);
+    return found.default;
+};
+// Alternating landscape / portrait so the marquee has rhythm
+const marqueePhotos = [
+    { src: me("surf.webp"), alt: "Bruce surft op een longboard door een brekende golf." },
+    { src: me("IMG_3982.webp"), alt: "Bruce in een wit T-shirt voor een kleurrijk led-scherm." },
+    { src: me("karate.jpg"), alt: "Bruce met zwarte band tijdens een karatetraining met een sparringpartner." },
+    { src: me("karate-2.webp"), alt: "Bruce maakt een hoge trap tijdens een karatetraining buiten in het gras." },
+    { src: me("boks.webp"), alt: "Bruce stoot met bokshandschoenen op de pads tijdens een bokstraining." },
+    { src: me("surf-2.webp"), alt: "Bruce lachend op het strand naast een kleurrijk surfboard." },
+    { src: me("vj2.jpg"), alt: "Bruce als VJ achter twee laptops voor een enorme led-wand met een roze getekend gezicht." },
+];
+
+const coverOf = (project: Project) => project.tile ?? project.shots[project.cover.index];
+---
+<Layout lang="nl" title="Portfolio · Erasmus MC / DigiZorg · Bruce Moerdjiman" noindex light>
+    <header class="intro">
+        <a href="/" class="fade-in intro__home" aria-label="Terug naar de homepage">
+            ← <span class="intro__star">*</span>
+        </a>
+        <h1 class="fade-in intro__title">
+            Portfolio Bruce Moerdjiman<span class="intro__star">*</span>
+        </h1>
+        <div class="fade-in intro__body">
+            <picture class="intro__picture">
+                <img src="/bruce.webp" alt="Portret van Bruce Moerdjiman" width="400" height="500" />
+            </picture>
+            <div class="intro__text">
+                <p class="intro__lead">Hi <span role="img" aria-label="zwaaiende hand">👋🏼</span></p>
+                <p>Ik ben Bruce Moerdjiman, designer én developer. Ik ontwerp en bouw digitale producten, van de tokens in Figma tot de componenten in code.</p>
+                <p>Ik werk het liefst aan producten die mensen echt verder helpen. Van financiële educatie voor kinderen tot een pensioentool die voor iedereen begrijpelijk moet zijn: goed design maakt het verschil tussen iets wat werkt en iets wat mensen ook écht kunnen gebruiken. In de zorg is dat verschil nog groter.</p>
+                <p>Op deze pagina laat ik aan de hand van een paar cases zien waarom de rol van designsystem designer bij Digizorg goed bij mij past.</p>
+            </div>
+        </div>
+    </header>
+
+    <section id="projecten" class="cards-stack" aria-label="Projecten" data-stacking-cards-init="" data-stacking-cards-desktop="true" data-stacking-cards-tablet="true" data-stacking-cards-mobile="true">
+        <div class="container">
+            <div class="cards-stack__collection">
+                <div data-stacking-card-stack="" class="cards-stack__list">
+                    {projects.map((project, index) => {
+                        const cover = project.tile ?? project.shots[project.cover.index];
+                        return (
+                            <div data-stacking-card="" class="cards-stack__item is--wide">
+                                <article data-stacking-card-target="" class={`cards-stack-card is--wide is--${themes[index % themes.length]}`}>
+                                    <div class="cards-stack-card__start">
+                                        <span class="cards-stack-card__number">{index + 1}.</span>
+                                        <span class="cards-stack-card__client">{project.client}</span>
+                                    </div>
+                                    <div class="cards-stack-card__end">
+                                        <h2 class="cards-stack-card__h is--l">{project.title}</h2>
+                                        {project.wip && <span class="cards-stack-card__badge">Work in progress</span>}
+                                        <p class="cards-stack-card__summary">{project.paragraphs[0]}</p>
+                                        <button type="button" class="cards-stack-card__open" data-project-open={`dialog-project-${index + 1}`} aria-haspopup="dialog">
+                                            Bekijk project
+                                            <!--<span class="cards-stack-card__count">{pad(project.shots.length)} {project.shots.length === 1 ? "afbeelding" : "afbeeldingen"}</span>-->
+                                            <span aria-hidden="true">→</span>
+                                        </button>
+                                    </div>
+                                    <div class="cards-stack-card__media">
+                                        {USE_PLACEHOLDERS ? (
+                                            <div class="placeholder" role="img" aria-label={`Placeholder-afbeelding voor ${project.title}`}>
+                                                <span class="placeholder__label">{project.title} · 01</span>
+                                            </div>
+                                        ) : (
+                                            <Image src={cover.src} alt={cover.alt} widths={[640, 960, 1440]} sizes="(min-width: 62rem) 32vw, 90vw" class="cards-stack-card__image" style={`--cover-pos: ${project.cover.position}; --cover-pos-m: ${project.cover.mobilePosition ?? project.cover.position}`} loading={index === 0 ? "eager" : "lazy"} />
+                                        )}
+                                    </div>
+                                </article>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {projects.map((project, index) => (
+        <dialog id={`dialog-project-${index + 1}`} class="project-dialog" aria-labelledby={`dialog-project-${index + 1}-title`}>
+            <div class="project-dialog__inner">
+                <header class="project-dialog__header">
+                    <span class="project-dialog__eyebrow">
+                        <span class="project-dialog__index">{pad(index + 1)}</span>
+                        {project.client}
+                    </span>
+                    <button type="button" class="project-dialog__close" data-dialog-close aria-label="Sluiten">
+                        <svg class="project-dialog__close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                        </svg>
+                    </button>
+                </header>
+                <div class="project-dialog__body">
+                    <div class="project-dialog__text">
+                        <h2 id={`dialog-project-${index + 1}-title`} class="project-dialog__title">{project.title}</h2>
+                        {project.wip && <span class="project-dialog__badge">Work in progress</span>}
+                        {project.paragraphs.map((paragraph) => (
+                            <p class="project-dialog__p">{paragraph}</p>
+                        ))}
+                        {project.code && (
+                            <figure class="project-dialog__code">
+                                <figcaption class="project-dialog__code-caption">{project.code.caption}</figcaption>
+                                <Code code={project.code.source} lang={project.code.lang as any} theme="dracula" class="project-dialog__code-block" />
+                            </figure>
+                        )}
+                    </div>
+                    <ul class="project-dialog__gallery" aria-label={`Afbeeldingen van ${project.title}`}>
+                        {project.shots.map((shot, shotIndex) => (
+                            <li class="project-dialog__shot">
+                                {USE_PLACEHOLDERS ? (
+                                    <div class="placeholder" role="img" aria-label={`Placeholder-afbeelding ${shotIndex + 1} van ${project.shots.length}`}>
+                                        <span class="placeholder__label">{pad(shotIndex + 1)} / {pad(project.shots.length)}</span>
+                                    </div>
+                                ) : (
+                                    <Image src={shot.src} alt={shot.alt} widths={[640, 960, 1440]} sizes="(min-width: 62rem) 55vw, 100vw" loading="lazy" class="project-dialog__image" />
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                {project.figma && project.figma.length > 0 && (
+                    <section class="project-dialog__figma" aria-labelledby={`dialog-project-${index + 1}-figma`}>
+                        <h3 id={`dialog-project-${index + 1}-figma`} class="project-dialog__figma-title">
+                            Uit het Figma-bestand
+                            <span class="project-dialog__figma-count">{pad(project.figma.length)}</span>
+                        </h3>
+                        <ul class="project-dialog__figma-grid">
+                            {project.figma.map((shot) => (
+                                <li>
+                                    <Image src={shot.src} alt={shot.alt} widths={[640, 960, 1440]} sizes="(min-width: 62rem) 45vw, 100vw" loading="lazy" class="project-dialog__figma-image" />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                <footer class="project-dialog__footer">
+                    <nav class="project-dialog__pager" aria-label="Andere cases">
+                        {[{ p: projects[index - 1], i: index - 1, dir: "prev" }, { p: projects[index + 1], i: index + 1, dir: "next" }].map(({ p, i, dir }) =>
+                            p ? (
+                                <button type="button" class={`pager-card pager-card--${dir}`} data-project-goto={`dialog-project-${i + 1}`}>
+                                    <span class="pager-card__thumb" aria-hidden="true">
+                                        <Image src={coverOf(p).src} alt="" widths={[240, 480]} sizes="8rem" loading="lazy" class="pager-card__image" />
+                                    </span>
+                                    <span class="pager-card__text">
+                                        <span class="pager-card__label">
+                                            {dir === "prev" ? <span aria-hidden="true">←</span> : null}
+                                            {dir === "prev" ? "Vorige case" : "Volgende case"}
+                                            {dir === "next" ? <span aria-hidden="true">→</span> : null}
+                                        </span>
+                                        <span class="pager-card__title">
+                                            <span class="pager-card__index">{pad(i + 1)}</span> {p.title}
+                                        </span>
+                                    </span>
+                                </button>
+                            ) : (
+                                <span class={`pager-card pager-card--empty pager-card--${dir}`} aria-hidden="true"></span>
+                            )
+                        )}
+                    </nav>
+                    <button type="button" class="project-dialog__back" data-dialog-close>
+                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none" />
+                        </svg>
+                        Sluit case
+                    </button>
+                </footer>
+            </div>
+        </dialog>
+    ))}
+
+    <footer class="outro">
+        <section class="outro__personal" aria-labelledby="outro-personal-title">
+            <h2 id="outro-personal-title" class="outro__label">Buiten het werk<span class="outro__star">*</span></h2>
+            <div data-draggable-marquee-init="" data-direction="left" data-duration="40" data-multiplier="35" data-sensitivity="0.01" class="draggable-marquee">
+                <div data-draggable-marquee-collection="" class="draggable-marquee__collection">
+                    <ul data-draggable-marquee-list="" class="draggable-marquee__list">
+                        {marqueePhotos.map((photo) => (
+                            <li class="draggable-marquee__item" style={`aspect-ratio: ${photo.src.width} / ${photo.src.height}`}>
+                                <Image
+                                    src={photo.src}
+                                    alt={photo.alt}
+                                    widths={[320, 640]}
+                                    sizes="(min-width: 48rem) 18vw, 60vw"
+                                    loading="eager"
+                                    draggable="false"
+                                    class="draggable-marquee__item-img"
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <p class="outro__contact">Vragen of meer zien? Neem contact op via <a href="mailto:bruce@moerdjiman.com">bruce@moerdjiman.com</a>.</p>
+    </footer>
+
+    <script>
+        import { gsap } from "gsap";
+        import { ScrollTrigger } from "gsap/ScrollTrigger";
+        import { Observer } from "gsap/Observer";
+
+        gsap.registerPlugin(ScrollTrigger, Observer);
+
+        const LOADER_DURATION = 0.6; // keep in sync with layout
+        const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        window.addEventListener("load", () => {
+            if (reduceMotion()) {
+                gsap.set(".fade-in", { opacity: 1 });
+                return;
+            }
+            gsap.fromTo(".fade-in",
+                { opacity: 0, y: 50 },
+                { opacity: 1, y: 0, duration: 2, delay: LOADER_DURATION, stagger: 0.3, ease: "back.out(1.7)" }
+            );
+        });
+
+        // Stacking Sticky Cards (Bounce) — Osmo Supply
+        // Adapted: typed for TS, skipped when reduced motion is preferred (cards still stack via CSS sticky).
+        function initStackingStickyCardsBounce() {
+            const sections = document.querySelectorAll<HTMLElement>('[data-stacking-cards-init]');
+            if (!sections.length) return;
+
+            const tier = getCurrentViewportTier();
+            (window as any).viewportTier = tier;
+
+            ScrollTrigger.getAll().forEach((trigger) => {
+                if (String(trigger.vars?.id ?? '').startsWith('stacking-')) trigger.kill();
+            });
+
+            sections.forEach((section) => {
+                section.querySelectorAll('[data-stacking-card-target]').forEach((target) => {
+                    gsap.killTweensOf(target);
+                    gsap.set(target, { clearProps: 'all' });
+                });
+            });
+
+            if (reduceMotion()) return;
+
+            sections.forEach((section, sectionIndex) => {
+                const breakpoint = tier === 'desktop' ? 'desktop' : tier === 'tablet' ? 'tablet' : 'mobile';
+                const enabledKey = `stackingCards${breakpoint.charAt(0).toUpperCase() + breakpoint.slice(1)}`;
+
+                if (section.dataset[enabledKey] !== 'true') return;
+
+                const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-stacking-card]'));
+                if (!cards.length) return;
+
+                const stickyTop = parseFloat(getComputedStyle(cards[0]).top) || 0;
+                const attrBase = `data-stacking-cards-${breakpoint}`;
+
+                const rotateValues = parseValues(section, `${attrBase}-rotate`, [0, 4, -4], true);
+                const xValues = parseValues(section, `${attrBase}-x`, ['0em']);
+                const yValues = parseValues(section, `${attrBase}-y`, ['0em']);
+
+                cards.forEach((card, index) => {
+                    const target = card.querySelector<HTMLElement>('[data-stacking-card-target]');
+                    if (!target) return;
+
+                    gsap.set(target, {
+                        rotate: 0,
+                        x: 0,
+                        y: 0,
+                        scale: 1,
+                        zIndex: cards.length - index
+                    });
+
+                    gsap.to(target, {
+                        rotate: rotateValues[index % rotateValues.length],
+                        x: xValues[index % xValues.length],
+                        y: yValues[index % yValues.length],
+                        ease: 'power1.in',
+                        overwrite: 'auto',
+                        scrollTrigger: {
+                            id: `stacking-rotate-${sectionIndex}-${index}`,
+                            trigger: card,
+                            start: 'top 75%',
+                            end: `top-=${stickyTop} top`,
+                            scrub: true
+                        }
+                    });
+
+                    ScrollTrigger.create({
+                        id: `stacking-bounce-${sectionIndex}-${index}`,
+                        trigger: card,
+                        start: `top-=${stickyTop} top`,
+                        onEnter: () => pulseElement(target)
+                    });
+                });
+            });
+
+            ScrollTrigger.refresh();
+
+            if (!(window as any)._hasStackingResizeListener) {
+                let lastTier = tier;
+
+                window.addEventListener('resize', debounceOnWidthChange(() => {
+                    const nextTier = getCurrentViewportTier();
+
+                    if (lastTier !== nextTier) initStackingStickyCardsBounce();
+
+                    lastTier = nextTier;
+                    (window as any).viewportTier = nextTier;
+                }, 250));
+
+                (window as any)._hasStackingResizeListener = true;
+            }
+
+            function parseValues(section: HTMLElement, attr: string, fallback: Array<string | number>, numbers = false) {
+                const raw = section.getAttribute(attr);
+                if (!raw) return fallback;
+
+                const values = raw
+                    .split(',')
+                    .map((value) => {
+                        value = value.trim();
+                        return numbers ? parseFloat(value) : value;
+                    })
+                    .filter((value) => numbers ? !isNaN(value as number) : value);
+
+                return values.length ? values : fallback;
+            }
+
+            // Helper: Get Current Viewport Tier
+            function getCurrentViewportTier() {
+                const width = window.innerWidth;
+
+                if (width <= 479) return 'mobile-portrait';
+                if (width <= 767) return 'mobile-landscape';
+                if (width <= 991) return 'tablet';
+                return 'desktop';
+            }
+
+            // Helper: Pulse pulse (Bounce Animation)
+            function pulseElement(target: HTMLElement) {
+                const width = target.offsetWidth;
+                const height = target.offsetHeight;
+                const stretchPx = 1.5 * parseFloat(getComputedStyle(target).fontSize);
+
+                gsap.timeline()
+                    .to(target, {
+                        scaleX: (width + stretchPx) / width,
+                        scaleY: (height - stretchPx * 0.33) / height,
+                        duration: 0.1,
+                        ease: 'power1.out'
+                    })
+                    .to(target, {
+                        scaleX: 1,
+                        scaleY: 1,
+                        duration: 1,
+                        ease: 'elastic.out(1, 0.3)'
+                    });
+            }
+        }
+
+        // Debouncer: For resizing the window
+        function debounceOnWidthChange(fn: () => void, ms: number) {
+            let last = innerWidth;
+            let timer: ReturnType<typeof setTimeout>;
+
+            return function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    if (innerWidth !== last) {
+                        last = innerWidth;
+                        fn();
+                    }
+                }, ms);
+            };
+        }
+
+        // Project dialogs: click a card to see the full text and all images
+        function initProjectDialogs() {
+            document.querySelectorAll<HTMLButtonElement>("[data-project-open]").forEach((button) => {
+                const dialog = document.getElementById(button.dataset.projectOpen ?? "") as HTMLDialogElement | null;
+                if (!dialog) return;
+                button.addEventListener("click", () => dialog.showModal());
+            });
+
+            // Previous / next case: swap dialogs and start the new one at the top
+            document.querySelectorAll<HTMLButtonElement>("[data-project-goto]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const from = button.closest("dialog");
+                    const to = document.getElementById(button.dataset.projectGoto ?? "") as HTMLDialogElement | null;
+                    if (!to) return;
+                    from?.close();
+                    to.scrollTop = 0;
+                    to.showModal();
+                });
+            });
+
+            document.querySelectorAll<HTMLDialogElement>(".project-dialog").forEach((dialog) => {
+                dialog.querySelectorAll("[data-dialog-close]").forEach((button) => button.addEventListener("click", () => dialog.close()));
+                // Click on the backdrop closes the dialog
+                dialog.addEventListener("click", (event) => {
+                    if (event.target === dialog) dialog.close();
+                });
+            });
+        }
+
+        // Layout uses <ClientRouter />, so init on every page load
+        // Draggable Marquee (Directional) — Osmo Supply
+        // Adapted: typed for TS, cleanup for <ClientRouter />, and no movement when reduced motion is preferred.
+        let marqueeCleanups: Array<() => void> = [];
+
+        function initDraggableMarquee() {
+            const wrappers = document.querySelectorAll<HTMLElement>("[data-draggable-marquee-init]");
+
+            const getNumberAttr = (el: Element, name: string, fallback: number) => {
+                const value = parseFloat(el.getAttribute(name) ?? "");
+                return Number.isFinite(value) ? value : fallback;
+            };
+
+            wrappers.forEach((wrapper) => {
+                if (wrapper.getAttribute("data-draggable-marquee-init") === "initialized") return;
+                if (reduceMotion()) return;
+
+                const collection = wrapper.querySelector<HTMLElement>("[data-draggable-marquee-collection]");
+                const list = wrapper.querySelector<HTMLElement>("[data-draggable-marquee-list]");
+                if (!collection || !list) return;
+
+                const duration = getNumberAttr(wrapper, "data-duration", 20);
+                const multiplier = getNumberAttr(wrapper, "data-multiplier", 40);
+                const sensitivity = getNumberAttr(wrapper, "data-sensitivity", 0.01);
+
+                const wrapperWidth = wrapper.getBoundingClientRect().width;
+                const listWidth = list.scrollWidth || list.getBoundingClientRect().width;
+                if (!wrapperWidth || !listWidth) return;
+
+                // Make enough duplicates to cover screen
+                const minRequiredWidth = wrapperWidth + listWidth + 2;
+                while (collection.scrollWidth < minRequiredWidth) {
+                    const listClone = list.cloneNode(true) as HTMLElement;
+                    listClone.setAttribute("data-draggable-marquee-clone", "");
+                    listClone.setAttribute("aria-hidden", "true");
+                    collection.appendChild(listClone);
+                }
+
+                const wrapX = gsap.utils.wrap(-listWidth, 0);
+
+                gsap.set(collection, { x: 0 });
+
+                const marqueeLoop = gsap.to(collection, {
+                    x: -listWidth,
+                    duration,
+                    ease: "none",
+                    repeat: -1,
+                    onReverseComplete: () => { marqueeLoop.progress(1); },
+                    modifiers: {
+                        x: (x) => wrapX(parseFloat(x)) + "px"
+                    },
+                });
+
+                // Direction can be used for css + set initial direction on load
+                const initialDirectionAttr = (wrapper.getAttribute("data-direction") || "left").toLowerCase();
+                const baseDirection = initialDirectionAttr === "right" ? -1 : 1;
+
+                const timeScale = { value: 1 };
+
+                timeScale.value = baseDirection;
+                wrapper.setAttribute("data-direction", baseDirection < 0 ? "right" : "left");
+
+                if (baseDirection < 0) marqueeLoop.progress(1);
+
+                function applyTimeScale() {
+                    marqueeLoop.timeScale(timeScale.value);
+                    wrapper.setAttribute("data-direction", timeScale.value < 0 ? "right" : "left");
+                }
+
+                applyTimeScale();
+
+                // Drag observer
+                const marqueeObserver = Observer.create({
+                    target: wrapper,
+                    type: "pointer,touch",
+                    // Osmo default is true; false keeps vertical page scrolling working on touch screens
+                    // (touch-action: pan-y and non-draggable images already handle the horizontal drag)
+                    preventDefault: false,
+                    debounce: false,
+                    onChangeX: (observerEvent) => {
+                        let velocityTimeScale = observerEvent.velocityX * -sensitivity;
+                        velocityTimeScale = gsap.utils.clamp(-multiplier, multiplier, velocityTimeScale);
+
+                        gsap.killTweensOf(timeScale);
+
+                        const restingDirection = velocityTimeScale < 0 ? -1 : 1;
+
+                        gsap.timeline({ onUpdate: applyTimeScale })
+                            .to(timeScale, { value: velocityTimeScale, duration: 0.1, overwrite: true })
+                            .to(timeScale, { value: restingDirection, duration: 1.0 });
+                    }
+                });
+
+                // Pause marquee when scrolled out of view
+                const trigger = ScrollTrigger.create({
+                    trigger: wrapper,
+                    start: "top bottom",
+                    end: "bottom top",
+                    onEnter: () => { marqueeLoop.resume(); applyTimeScale(); marqueeObserver.enable(); },
+                    onEnterBack: () => { marqueeLoop.resume(); applyTimeScale(); marqueeObserver.enable(); },
+                    onLeave: () => { marqueeLoop.pause(); marqueeObserver.disable(); },
+                    onLeaveBack: () => { marqueeLoop.pause(); marqueeObserver.disable(); }
+                });
+
+                wrapper.setAttribute("data-draggable-marquee-init", "initialized");
+
+                marqueeCleanups.push(() => {
+                    marqueeLoop.kill();
+                    marqueeObserver.kill();
+                    trigger.kill();
+                    gsap.killTweensOf(timeScale);
+                });
+            });
+        }
+
+        document.addEventListener("astro:page-load", () => {
+            initStackingStickyCardsBounce();
+            initProjectDialogs();
+            // Images are eager; wait until they have a width before measuring
+            if (document.readyState === "complete") initDraggableMarquee();
+            else window.addEventListener("load", initDraggableMarquee, { once: true });
+        });
+
+        document.addEventListener("astro:before-swap", () => {
+            marqueeCleanups.forEach((cleanup) => cleanup());
+            marqueeCleanups = [];
+        });
+    </script>
+</Layout>
+
+<style>
+    /* ---------- Intro ---------- */
+    .intro {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        padding: 1rem 1rem 5rem;
+    }
+
+    .intro__home {
+        font-family: var(--font-ibm-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.875rem;
+        transition: opacity 0.2s;
+    }
+
+    .intro__home:hover {
+        opacity: 0.6;
+    }
+
+    .intro__star {
+        color: var(--color-purple-600);
+    }
+
+    .intro__title {
+        margin: 0;
+        font-size: min(13vw, 4rem);
+        font-weight: 700;
+        line-height: 0.95;
+        text-transform: uppercase;
+    }
+
+    .intro__body {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .intro__picture {
+        width: 40%;
+        max-width: 14rem;
+        overflow: hidden;
+        border-radius: 1.5rem;
+    }
+
+    .intro__picture img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .intro__text {
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+        max-width: 50em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        line-height: 1.7;
+        letter-spacing: 0.02em;
+    }
+
+    .intro__lead {
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--color-purple-700);
+    }
+
+    @media (min-width: 48rem) {
+        .intro {
+            gap: 4rem;
+            max-width: 77rem;
+            margin-inline: auto;
+            padding: 2rem 1rem 7rem;
+        }
+
+        /* Text and portrait side by side, close together */
+        .intro__body {
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4rem;
+            max-width: 75rem;
+        }
+
+        .intro__picture {
+            flex: none;
+            width: 22rem;
+            max-width: 30%;
+            border-radius: 2rem;
+        }
+
+        .intro__text {
+            flex: 1;
+            max-width: 42rem;
+            font-size: 1.25rem;
+        }
+    }
+
+    /* ---------- Stacking Sticky Cards (Osmo Supply, variant 2: wide cards) ---------- */
+    .cards-stack {
+        padding-top: 15dvh;
+        padding-bottom: 15dvh;
+        /* Rotated cards must not widen the page */
+        overflow-x: clip;
+    }
+
+    .container {
+        max-width: 90em;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1em;
+        padding-right: 1em;
+    }
+
+    .cards-stack__list {
+        gap: 5em;
+        flex-flow: column;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        display: flex;
+    }
+
+    .cards-stack__item {
+        flex: none;
+        width: 100%;
+        max-width: 25em;
+        position: sticky;
+        top: 5em;
+    }
+
+    .cards-stack__item.is--wide {
+        max-width: 64em;
+    }
+
+    .cards-stack-card {
+        position: relative;
+        aspect-ratio: 2 / 3;
+        background-color: #fff;
+        border-radius: 2em;
+        width: 100%;
+        padding: 2.5em;
+        display: grid;
+        gap: 1.5em 2.5em;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas: "start" "media" "end";
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.06),
+            0 1.5em 3em -1.5em rgb(0 0 0 / 0.25);
+    }
+
+    .cards-stack-card.is--wide {
+        aspect-ratio: 5 / 3;
+    }
+
+    .cards-stack-card.is--light {
+        background-color: var(--color-neutral-100);
+        color: var(--color-neutral-950);
+    }
+
+    .cards-stack-card.is--purple {
+        background-color: var(--color-purple-700);
+        color: #fff;
+    }
+
+    .cards-stack-card.is--dark {
+        background-color: #201d1d;
+        color: #fff;
+    }
+
+    .cards-stack-card:has(.cards-stack-card__open:focus-visible) {
+        outline: 3px solid var(--color-purple-600);
+        outline-offset: 4px;
+    }
+
+    .cards-stack-card__start {
+        grid-area: start;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1em;
+    }
+
+    .cards-stack-card__number {
+        font-size: 4.5em;
+        font-weight: 500;
+        line-height: .95;
+    }
+
+    .cards-stack-card__client {
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-align: right;
+    }
+
+    .cards-stack-card__end {
+        grid-area: end;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        gap: 1em;
+    }
+
+    .cards-stack-card__h {
+        letter-spacing: -.04em;
+        margin: 0;
+        font-size: 2.5em;
+        font-weight: 700;
+        line-height: .95;
+        text-transform: uppercase;
+    }
+
+    .cards-stack-card__badge {
+        border: 1px solid currentColor;
+        border-radius: 100em;
+        padding: 0.3em 0.8em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .cards-stack-card__summary {
+        margin: 0;
+        font-size: 1em;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .cards-stack-card__open {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75em;
+        padding: 0.75em 1.25em;
+        border: 1px solid currentColor;
+        border-radius: 100em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* The whole card is clickable */
+    .cards-stack-card__open::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    .cards-stack-card__open:focus-visible {
+        outline: none;
+    }
+
+    /* Hover anywhere on the card inverts the button */
+    .cards-stack-card.is--light:hover .cards-stack-card__open {
+        background-color: var(--color-neutral-950);
+        color: #fff;
+    }
+
+    .cards-stack-card.is--purple:hover .cards-stack-card__open {
+        background-color: #fff;
+        color: var(--color-purple-700);
+    }
+
+    .cards-stack-card.is--dark:hover .cards-stack-card__open {
+        background-color: #fff;
+        color: #201d1d;
+    }
+
+    .cards-stack-card__count {
+        opacity: 0.8;
+    }
+
+    .cards-stack-card__media {
+        grid-area: media;
+        position: relative;
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+        border-radius: 1em;
+        overflow: hidden;
+    }
+
+    .cards-stack-card__image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: var(--cover-pos-m, top center);
+    }
+
+    @media (min-width: 62rem) {
+        .cards-stack-card__image {
+            object-position: var(--cover-pos, top center);
+        }
+    }
+
+    /* ---------- Placeholder ---------- */
+    .placeholder {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16 / 10;
+        background-color: color-mix(in srgb, currentColor 8%, transparent);
+        background-image: repeating-linear-gradient(
+            -45deg,
+            color-mix(in srgb, currentColor 6%, transparent) 0 1px,
+            transparent 1px 14px
+        );
+        border-radius: inherit;
+    }
+
+    .placeholder__label {
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.8;
+    }
+
+    @media screen and (min-width: 62rem) {
+        .cards-stack-card {
+            grid-template-columns: 5fr 6fr;
+            grid-template-rows: auto 1fr;
+            grid-template-areas:
+                "start media"
+                "end media";
+        }
+
+        .cards-stack-card__media {
+            aspect-ratio: auto;
+            height: 100%;
+        }
+
+        .cards-stack-card__media .placeholder {
+            aspect-ratio: auto;
+        }
+    }
+
+    @media screen and (max-width: 991px) {
+        .cards-stack-card.is--wide {
+            aspect-ratio: auto;
+        }
+    }
+
+    @media screen and (max-width: 767px) {
+        .cards-stack__item.is--wide {
+            max-width: 25em;
+        }
+
+        .cards-stack-card {
+            padding: 1.5em;
+        }
+
+        .cards-stack-card__number {
+            font-size: 3em;
+        }
+
+        .cards-stack-card__h {
+            font-size: 2em;
+        }
+
+        .cards-stack-card__count {
+            display: none;
+        }
+    }
+
+    /* ---------- Project dialog ---------- */
+    /* The dialog fills the viewport and scrolls; the white panel sits inside it.
+       (A centred, scrolling dialog lands on half pixels with the 1vw root font size and renders blurry text.) */
+    .project-dialog {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        /* Whole pixels keep the text sharp (see above). No bottom padding: the panel runs off the bottom edge. */
+        padding: 12px 12px 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-neutral-950);
+        overflow-y: auto;
+        /* No rubber-band bounce at the top or bottom of the panel */
+        overscroll-behavior: none;
+    }
+
+    .project-dialog__inner {
+        min-height: calc(100% - 12px);
+        border-radius: 1.5rem 1.5rem 0 0;
+        background-color: #fff;
+        box-shadow: 0 2rem 4rem -1rem rgb(0 0 0 / 0.35);
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    @starting-style {
+        .project-dialog[open] .project-dialog__inner {
+            opacity: 0;
+            transform: translateY(2rem);
+        }
+    }
+
+    .project-dialog::backdrop {
+        background-color: rgb(0 0 0 / 0.55);
+    }
+
+    :global(html:has(.project-dialog[open])) {
+        overflow: hidden;
+    }
+
+    .project-dialog__inner {
+        padding: 1.5rem;
+    }
+
+    .project-dialog__header {
+        position: sticky;
+        top: -12px;
+        border-radius: 1.5rem 1.5rem 0 0;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: -1.5rem -1.5rem 1.5rem;
+        padding: 1.5rem;
+        background-color: #fff;
+    }
+
+    .project-dialog__eyebrow {
+        display: flex;
+        gap: 1em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--color-neutral-700);
+    }
+
+    .project-dialog__index {
+        color: var(--color-purple-700);
+    }
+
+    .project-dialog__close {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--color-neutral-400);
+        border-radius: 100em;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .project-dialog__close-icon {
+        display: block;
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .project-dialog__close:hover {
+        background-color: var(--color-neutral-950);
+        color: #fff;
+    }
+
+    .project-dialog__close:focus-visible {
+        outline: 2px solid var(--color-purple-600);
+        outline-offset: 2px;
+    }
+
+    .project-dialog__body {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .project-dialog__text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .project-dialog__title {
+        margin: 0;
+        font-size: min(10vw, 3.5rem);
+        font-weight: 700;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+    }
+
+    .project-dialog__badge {
+        border: 1px solid var(--color-purple-700);
+        color: var(--color-purple-700);
+        border-radius: 100em;
+        padding: 0.3em 0.8em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .project-dialog__p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--color-neutral-800);
+    }
+
+    .project-dialog__gallery {
+        display: grid;
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .project-dialog__shot {
+        border-radius: 1rem;
+        overflow: hidden;
+        color: var(--color-neutral-950);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.2);
+    }
+
+    .project-dialog__image {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 62rem) {
+        .project-dialog__inner {
+            padding: 2.5rem;
+        }
+
+        .project-dialog {
+            padding: 24px 24px 0;
+        }
+
+        .project-dialog__inner {
+            min-height: calc(100% - 24px);
+        }
+
+        .project-dialog__header {
+            top: -24px;
+            margin: -2.5rem -2.5rem 2rem;
+            padding: 2rem 2.5rem;
+        }
+
+        .project-dialog__body {
+            grid-template-columns: 4fr 7fr;
+            align-items: start;
+            gap: 3rem;
+        }
+
+        .project-dialog__text {
+            position: sticky;
+            top: 6rem;
+        }
+
+        .project-dialog__p {
+            font-size: 1.125rem;
+        }
+    }
+
+    /* Code example (Dracula theme via Shiki) */
+    .project-dialog__code {
+        width: 100%;
+        margin: 0.5rem 0 0;
+    }
+
+    .project-dialog__code-caption {
+        margin-bottom: 0.5rem;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--color-neutral-700);
+    }
+
+    .project-dialog__code :global(.project-dialog__code-block) {
+        margin: 0;
+        padding: 1.25rem 1.5rem;
+        border-radius: 1rem;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        line-height: 1.6;
+        overflow-x: auto;
+    }
+
+    /* Figma screenshots: full width at the bottom of the dialog */
+    .project-dialog__figma {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .project-dialog__figma-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75em;
+        margin: 0 0 1.5rem;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .project-dialog__figma-count {
+        color: var(--color-purple-700);
+    }
+
+    .project-dialog__figma-grid {
+        display: grid;
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* The screenshots carry their own window frame and shadow */
+    .project-dialog__figma-image {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 48rem) {
+        .project-dialog__figma-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem 2rem;
+        }
+    }
+
+    /* ---------- Dialog footer: previous / next case and close ---------- */
+    .project-dialog__footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        margin: 4rem -1.5rem -1.5rem;
+        padding: 2.5rem 1.5rem 3rem;
+        background-color: var(--color-neutral-100);
+    }
+
+    .project-dialog__pager {
+        display: grid;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .pager-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        padding: 0.75rem;
+        border-radius: 1.25rem;
+        background-color: #fff;
+        color: var(--color-neutral-950);
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+        transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .pager-card--next {
+        flex-direction: row-reverse;
+        text-align: right;
+    }
+
+    .pager-card--empty {
+        display: none;
+    }
+
+    .pager-card:hover {
+        background-color: var(--color-neutral-950);
+        color: #fff;
+        box-shadow: 0 1rem 2rem -1rem rgb(0 0 0 / 0.4);
+        transform: translateY(-2px);
+    }
+
+    .pager-card:focus-visible,
+    .project-dialog__back:focus-visible {
+        outline: 2px solid var(--color-purple-600);
+        outline-offset: 3px;
+    }
+
+    .pager-card__thumb {
+        flex: none;
+        width: 5.5rem;
+        aspect-ratio: 1;
+        border-radius: 0.875rem;
+        overflow: hidden;
+        background-color: var(--color-neutral-200);
+    }
+
+    .project-dialog :global(.pager-card__image) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .pager-card:hover :global(.pager-card__image) {
+        transform: scale(1.08);
+    }
+
+    .pager-card__text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    .pager-card__label {
+        display: inline-flex;
+        gap: 0.5em;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.75;
+    }
+
+    .pager-card--next .pager-card__label {
+        justify-content: flex-end;
+    }
+
+    .pager-card__title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+    }
+
+    .pager-card__index {
+        color: var(--color-purple-600);
+    }
+
+    .project-dialog__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75em;
+        padding: 0.9em 1.75em;
+        border-radius: 100em;
+        background-color: var(--color-neutral-950);
+        color: #fff;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .project-dialog__back:hover {
+        background-color: var(--color-purple-700);
+    }
+
+    @media (min-width: 48rem) {
+        .project-dialog__pager {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .pager-card--empty {
+            display: block;
+        }
+
+        .pager-card--empty,
+        .pager-card--empty:hover {
+            background: none;
+            box-shadow: none;
+            cursor: default;
+            transform: none;
+        }
+
+        .pager-card__thumb {
+            width: 7rem;
+        }
+
+        .pager-card__title {
+            font-size: 1.75rem;
+        }
+    }
+
+    @media (min-width: 62rem) {
+        .project-dialog__footer {
+            margin: 5rem -2.5rem -2.5rem;
+            padding: 3rem 2.5rem 3.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pager-card,
+        .project-dialog :global(.pager-card__image),
+        .project-dialog__back,
+        .project-dialog__inner,
+        .cards-stack-card__open,
+        .project-dialog__close {
+            transition: none;
+        }
+    }
+
+    /* ---------- Outro ---------- */
+    .outro__personal {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin: 0 -1rem 3rem;
+    }
+
+    .outro__label {
+        margin: 0;
+        padding: 0 1rem;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .outro__star {
+        color: var(--color-purple-600);
+    }
+
+    /* Draggable Marquee (Osmo Supply) */
+    .draggable-marquee {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        flex: none;
+        width: 100%;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: pan-y;
+    }
+
+    .draggable-marquee:active {
+        cursor: grabbing;
+    }
+
+    .draggable-marquee__collection {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        flex: none;
+        will-change: transform;
+    }
+
+    .draggable-marquee__list {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        flex: none;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* Fixed height, width follows each photo's own aspect ratio (set inline) */
+    .draggable-marquee__item {
+        height: 18em;
+        width: auto;
+        border-radius: 0.25em;
+        margin-right: 1em;
+        flex: none;
+        overflow: hidden;
+        background-color: var(--color-neutral-100);
+    }
+
+    .outro :global(.draggable-marquee__item-img) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        user-select: none;
+        -webkit-user-drag: none;
+        pointer-events: none;
+    }
+
+    /* Reduced motion: no animation, the photos become a swipeable row instead */
+    @media (prefers-reduced-motion: reduce) {
+        .draggable-marquee {
+            overflow-x: auto;
+            cursor: auto;
+        }
+
+        .draggable-marquee__item:first-child {
+            margin-left: 1rem;
+        }
+    }
+
+    .outro {
+        padding: 2rem 1rem 4rem;
+        font-family: var(--font-ibm-mono);
+        font-size: 0.875rem;
+        letter-spacing: 0.02em;
+        border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .outro a {
+        text-decoration: underline;
+        text-decoration-color: var(--color-purple-600);
+        transition: opacity 0.2s;
+    }
+
+    .outro a:hover {
+        opacity: 0.6;
+    }
+
+    @media (min-width: 48rem) {
+        .outro {
+            font-size: 1.25rem;
+        }
+
+        .outro__personal {
+            margin-bottom: 4rem;
+        }
+
+        .outro__label {
+            font-size: 1rem;
+        }
+    }
+</style>

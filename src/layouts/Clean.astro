@@ -3,15 +3,26 @@ import '../styles/global.css'
 import  SpeedInsights  from "@vercel/speed-insights/astro"
 import { ClientRouter } from "astro:transitions";
 import Cursor from "../components/Cursor.astro";
+
+interface Props {
+	lang?: string;
+	title?: string;
+	noindex?: boolean;
+	/** Light theme: white background, native cursor, no grid lines */
+	light?: boolean;
+}
+
+const { lang = "en", title = "bruce moerdjiman", noindex = false, light = false } = Astro.props;
 ---
 <!doctype html>
-<html lang="en" class="cursor-none">
+<html lang={lang} class:list={[!light && "cursor-none"]}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		<title>bruce moerdjiman</title>
+		<title>{title}</title>
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 
 		<link rel="preconnect" href="https://fonts.bunny.net">
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
@@ -25,13 +36,13 @@ import Cursor from "../components/Cursor.astro";
 		</style>
 	</head>
 
-	<body class=" bg-[#010101]  ">
-		<div id="loader" style="position:fixed;inset:0;background:#000;z-index:9999;pointer-events:none;"></div>
+	<body class:list={[light ? "bg-white text-neutral-950" : "bg-[#010101]"]}>
+		<div id="loader" style={`position:fixed;inset:0;background:${light ? "#fff" : "#000"};z-index:9999;pointer-events:none;`}></div>
 		<main class=" font-ibm-sans">
 			<slot />
 		</main>
 
-		<section class="expand
+		{!light && <section class="expand
 				fixed inset-0 w-screen h-screen py-4 pointer-events-none gap-4 grid
 				grid-cols-3
 				md:grid-cols-12
@@ -50,14 +61,20 @@ import Cursor from "../components/Cursor.astro";
 			<div class="max-md:hidden"></div>
 			<div class="max-md:hidden"></div>
 			<div class="max-md:hidden"></div>
-		</section>
-		<Cursor />
+		</section>}
+		{!light && <Cursor />}
 		<script>
 			import { gsap } from 'gsap';
 
 			const LOADER_DURATION = 0.6;
 
 			window.addEventListener('load', () => {
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					const loader = document.getElementById('loader');
+					if (loader) loader.style.display = 'none';
+					return;
+				}
+
 				gsap.to('#loader', {
 					opacity: 0,
 					duration: LOADER_DURATION,
@@ -68,7 +85,7 @@ import Cursor from "../components/Cursor.astro";
 					}
 				});
 
-				gsap.from('.expand', {
+				if (document.querySelector('.expand')) gsap.from('.expand', {
 					scaleY: 0,
 					y: 50,
 					duration: 1.2,
